@@ -1,0 +1,4 @@
+dwlmsg
+*.o
+dwl-ipc-unstable-v2-protocol.h
+dwl-ipc-unstable-v2-protocol.c
