@@ -31,6 +31,7 @@ static int cflag;
 static int vflag;
 static int mflag;
 static int fflag;
+static int Fflag;
 
 static uint32_t occ, seltags, sel, urg;
 
@@ -163,6 +164,7 @@ static void
 dwl_ipc_output_focused_geometry(void *data, struct zdwl_ipc_output_v2 *dwl_ipc_output,
                                 int32_t x, int32_t y, int32_t width, int32_t height)
 {
+  if (!Fflag) return;
 	if (data) printf("%s ", (char *) data);
 	printf("focused_geometry %d %d %d %d\n", x, y, width, height);
 }
@@ -462,6 +464,12 @@ main(int argc, char *argv[])
 		if (mode & SET) usage(1);
 		mode |= GET;
 		break;
+  case 'F':
+		Fflag = 1;
+		if (mode & SET) usage(1);
+		mode |= GET;
+		break;
+
 	default:
 		fprintf(stderr, "%s: bad option: -%c\n", argv0, ARGC());
 		usage(1);
@@ -474,8 +482,8 @@ main(int argc, char *argv[])
 		usage(1);
 	}
 	if (mode == NONE) usage(1);
-	if (mode & GET && !(oflag || tflag || lflag || Oflag || Tflag || Lflag || Pflag || cflag || vflag || mflag || fflag))
-		oflag = tflag = lflag = cflag = vflag = mflag = fflag = 1;
+	if (mode & GET && !(oflag || tflag || lflag || Oflag || Tflag || Lflag || Pflag || cflag || vflag || mflag || fflag || Fflag))
+		oflag = tflag = lflag = cflag = vflag = mflag = fflag = Fflag = 1;
 
 	display = wl_display_connect(NULL);
 	if (!display) die("bad display");
@@ -497,7 +505,7 @@ main(int argc, char *argv[])
 	wl_display_dispatch(display);
 	wl_display_roundtrip(display);
 
-	if (!dwl_ipc_manager && (mode & SET || tflag || lflag || Tflag || Lflag || cflag || vflag || mflag || fflag))
+	if (!dwl_ipc_manager && (mode & SET || tflag || lflag || Tflag || Lflag || cflag || vflag || mflag || fflag || Fflag ))
 		die("bad dwl-ipc protocol");
 
 	wl_display_roundtrip(display);
